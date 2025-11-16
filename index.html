@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zakariyodan Zakiyyahga</title>
+  <style>
+    * { margin:0; padding:0; }
+    body { background:#000; overflow:hidden; }
+
+    /* LOADING — kitob sahifasi rasmi */
+    #loading {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 1.5s ease;
+    }
+    #loading img {
+      max-width: 96%;
+      max-height: 96vh;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+      border-radius: 8px;
+    }
+
+    /* ASOSIY SAHIFA */
+    #main { display: none; background: #f9f5f0; min-height: 100vh; }
+
+    .book-page {
+      max-width: 680px;
+      margin: 3rem auto;
+      background: #fffef7;
+      padding: 3.2rem 2.8rem;
+      border-radius: 8px;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.09);
+      border: 1px solid #e8e0d5;
+      position: relative;
+    }
+    h2 {
+      font-family: 'Montserrat', serif;
+      font-size: 1.95rem;
+      margin-bottom: 1.6rem;
+      color: #1a120b;
+    }
+    .highlight-name {
+      position: relative;
+      color: #000;
+      font-weight: 600;
+      font-size: 2.15rem;
+      padding: 0 8px;
+      display: inline-block;
+    }
+    .highlight-name::before {
+      content: ''; position: absolute;
+      top: 50%; left: -4px; right: -4px; height: 22px;
+      background: #b81e1e; opacity: 100;
+      transform: translateY(-50%); border-radius: 4px; z-index: -1;
+    }
+    .highlight-name::after {
+      content: ''; position: absolute;
+      top: 50%; left: -2px; right: -2px; height: 18px;
+      background: #ff6b6b; opacity: 100;
+      transform: translateY(-50%); border-radius: 3px; z-index: -1;
+    }
+    p { font-size: 1.15rem; line-height: 1.85; text-align: justify; margin-bottom: 2.2rem; }
+    .btn { padding: 0.95rem 2.4rem; background: #2c241c; color: #fffef7; border: none; border-radius: 6px; font-weight: 500; cursor: pointer; }
+    .btn:hover { background: #1a120b; transform: translateY(-2px); }
+    .status { margin-top: 1.6rem; font-style: italic; color: #8c7a6b; opacity: 0; transition: opacity 0.7s; }
+    .status.show { opacity: 1; }
+    .page-number { position: absolute; bottom: 1rem; right: 2.2rem; font-size: 0.92rem; color: #8c7a6b; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <!-- 3 SEKUND LIK RASMLI LOADING -->
+  <div id="loading">
+    <img src="image.png" alt="Kitob sahifasi">
+  </div>
+
+  <!-- ASOSIY SAHIFA -->
+  <div id="main">
+    <div class="book-page">
+      <h2>Assalomu alaykum, <span class="highlight-name" id="girlName">Zakiyyah</span></h2>
+      <p>
+        Agar siz ushbu matnni o‘qiyotgan bo‘lsangiz, demak siz kitobning yarmini o‘qib bo‘ldingiz. 
+        Sizga qolgan yarmini tugatishda omad tilayman.
+      </p>
+      <button id="continueBtn" class="btn">Ko‘rishguncha</button>
+      <div id="status" class="status"></div>
+      <div class="page-number">— 93 —</div>
+    </div>
+  </div>
+
+  <script>
+    // O'ZGARTIRILADIGAN JOYLAR
+    const girlName = "Zakiyyah";
+    const yourTelegramId = "7624675131";        // o'zingiznikini qo'ying
+    const botToken = "8560484362:AAFRSy4WM9-aRGUrDKcoD8BJI9V8cGu6XkM";    // bot tokenni qo'ying
+
+    document.getElementById("girlName").textContent = girlName;
+
+    // 3 sekunddan keyin loadingni yashirish
+    setTimeout(() => {
+      document.getElementById("loading").style.opacity = "0";
+      setTimeout(() => {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("main").style.display = "block";
+      }, 1500);
+    }, 3000);
+
+    // "Ko‘rishguncha" bosilganda Telegramga xabar
+    document.getElementById("continueBtn").addEventListener("click", async function() {
+      const btn = this;
+      const status = document.getElementById("status");
+      btn.disabled = true;
+      btn.textContent = "Yuborilmoqda...";
+
+      try {
+        const message = `❤️ ${girlName} "Ko‘rishguncha" ni bosdi!\n⏰ ${new Date().toLocaleString('uz-UZ')}`;
+        await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({chat_id: yourTelegramId, text: message})
+        });
+        status.innerHTML = "Xabar yuborildi";
+        status.classList.add("show");
+        btn.textContent = "Yuborildi ✅";
+      } catch {
+        status.textContent = "Internet yo'q. Yana urining.";
+        status.classList.add("show");
+        btn.disabled = false;
+        btn.textContent = "Ko‘rishguncha";
+      }
+    });
+  </script>
+</body>
+</html>
